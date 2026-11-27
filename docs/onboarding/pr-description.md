@@ -7,6 +7,7 @@
 **Compare branch:** docs/first-contribution-jgbennett245
 **Author:** John Bennett / jgbennett245
 **Date opened:** 2026-11-26
+**Commit message:** `docs: add contributor entry for a small docs-only onboarding review`
 
 ## Problem
 PREIshare had no clear, reviewed onboarding contribution from this engineer yet.
