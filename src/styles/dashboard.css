@@ -1,0 +1,229 @@
+:root {
+  --dash-focus: var(--lagoon-deep);
+  --dash-touch-min: 44px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  width: 100%;
+}
+
+.dashboard-sidebar,
+.app-shell-main-column,
+.app-shell-content {
+  min-width: 0;
+}
+
+.dashboard-header {
+  flex-wrap: wrap;
+}
+
+.header-title {
+  overflow-wrap: anywhere;
+}
+
+.header-actions {
+  flex-wrap: wrap;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: flex;
+  min-width: var(--dash-touch-min);
+  min-height: var(--dash-touch-min);
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+}
+
+.dashboard-sidebar .nav-link::after {
+  display: none;
+}
+
+.dashboard-sidebar .nav-link:hover,
+.dashboard-sidebar .nav-link-active {
+  border-radius: 0.75rem;
+  background: var(--link-bg-hover);
+}
+
+.dashboard-sidebar .nav-link-active {
+  color: var(--sea-ink);
+  font-weight: 700;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(calc(-100% - 1rem));
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface-strong);
+  color: var(--sea-ink);
+  box-shadow: 0 4px 16px rgba(23, 58, 64, 0.18);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-shell a:focus-visible,
+.app-shell button:focus-visible,
+.table-wrap:focus-visible,
+#main-content:focus {
+  outline: 3px solid var(--dash-focus);
+  outline-offset: 3px;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: linear-gradient(165deg, var(--surface-strong), var(--surface));
+  box-shadow:
+    0 1px 0 var(--inset-glint) inset,
+    0 18px 34px rgba(30, 90, 72, 0.1),
+    0 4px 14px rgba(23, 58, 64, 0.06);
+}
+
+.dashboard-panel h2 {
+  margin-top: 0;
+}
+
+.empty-state {
+  color: var(--sea-ink-soft);
+}
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: collapse;
+  color: var(--sea-ink);
+}
+
+.table-wrap th,
+.table-wrap td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-wrap th {
+  background: var(--chip-bg);
+  font-weight: 700;
+}
+
+.deals-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--chip-bg) 82%, transparent);
+}
+
+.deal-card > div {
+  min-width: 0;
+}
+
+.deal-card h3,
+.deal-card p {
+  margin: 0;
+}
+
+.deal-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 9999px;
+  background: var(--chip-bg);
+  color: var(--sea-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.profile-card dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.profile-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.4fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.profile-card dt {
+  color: var(--sea-ink-soft);
+  font-weight: 700;
+}
+
+.profile-card dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .deal-card,
+  .profile-card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    transition: none;
+    animation: none;
+    scroll-behavior: auto;
+  }
+}

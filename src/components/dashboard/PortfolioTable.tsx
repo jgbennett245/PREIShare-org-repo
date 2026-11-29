@@ -57,7 +57,12 @@ export function PortfolioTable({
   return (
     <section className="dashboard-panel" aria-label="Portfolio holdings">
       <h2>Your holdings</h2>
-      <div className="table-wrap">
+      <div
+        className="table-wrap"
+        role="region"
+        aria-label="Portfolio holdings table"
+        tabIndex={0}
+      >
         <table>
           <thead>
             <tr>
