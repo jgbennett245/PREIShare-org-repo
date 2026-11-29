@@ -19,6 +19,7 @@ export function NavItems() {
             <li key={item.path}>
               <Link
                 to={item.path}
+                activeOptions={{ exact: item.path === '/dashboard' }}
                 className={isActive ? 'nav-link nav-link-active' : 'nav-link'}
                 aria-current={isActive ? 'page' : undefined}
               >
