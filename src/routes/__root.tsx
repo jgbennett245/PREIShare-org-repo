@@ -1,9 +1,10 @@
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import Footer from '../components/Footer'
-import Header from '../components/Header'
-import type { ReactNode } from 'react'
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRoute,
+} from '@tanstack/react-router'
+import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,30 +23,26 @@ export const Route = createRootRoute({
     links: [
       {
         rel: 'stylesheet',
-        
+        href: appCss,
       },
     ],
   }),
-  shellComponent: RootDocument,
+  component: RootDocument,
 })
 
-function RootContent() {
-  return (
-    <RootDocument>
-      <Outlet />
-    </RootDocument>
-  )
-}
-
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootDocument() {
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
-        <Header />
-        {children}
+        <header className="border-b border-[var(--line)] bg-[var(--header-bg)] px-4 py-4">
+          <div className="mx-auto max-w-7xl font-semibold text-[var(--sea-ink)]">
+            PREIShare Investor Dashboard
+          </div>
+        </header>
+        <Outlet />
         <Scripts />
       </body>
     </html>
