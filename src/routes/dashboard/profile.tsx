@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { ProfileCard } from '../../components/dashboard/ProfileCard'
 
 export const Route = createFileRoute('/dashboard/profile')({
   component: ProfilePage,
@@ -6,9 +7,9 @@ export const Route = createFileRoute('/dashboard/profile')({
 
 function ProfilePage() {
   return (
-    <div>
+    <div className="space-y-6">
       <h1>Profile</h1>
-      <p>Placeholder for investor profile details.</p>
+      <ProfileCard />
     </div>
   )
 }
