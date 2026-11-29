@@ -7,7 +7,7 @@ export type ActivityItem = {
 
 export type RecentActivityProps = {
   title?: string
-  items: ActivityItem[]
+  items?: ActivityItem[]
   isSampleData?: boolean
 }
 

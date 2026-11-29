@@ -8,7 +8,7 @@ export type HoldingSnapshot = {
 export type PortfolioSummaryProps = {
   title?: string
   totalLabel: string
-  holdings: HoldingSnapshot[]
+  holdings?: HoldingSnapshot[]
   isSampleData?: boolean
 }
 
