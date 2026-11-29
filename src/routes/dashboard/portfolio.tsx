@@ -6,9 +6,9 @@ export const Route = createFileRoute('/dashboard/portfolio')({
 
 function PortfolioPage() {
   return (
-    <main>
+    <div>
       <h1>Portfolio</h1>
       <p>Placeholder for holdings and performance.</p>
-    </main>
+    </div>
   )
 }

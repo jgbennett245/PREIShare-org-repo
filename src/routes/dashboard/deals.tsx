@@ -6,9 +6,9 @@ export const Route = createFileRoute('/dashboard/deals')({
 
 function DealsPage() {
   return (
-    <main>
+    <div>
       <h1>Deals</h1>
       <p>Placeholder for open and past investment deals.</p>
-    </main>
+    </div>
   )
 }

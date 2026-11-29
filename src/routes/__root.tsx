@@ -37,11 +37,6 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
-        <header className="border-b border-[var(--line)] bg-[var(--header-bg)] px-4 py-4">
-          <div className="mx-auto max-w-7xl font-semibold text-[var(--sea-ink)]">
-            PREIShare Investor Dashboard
-          </div>
-        </header>
         <Outlet />
         <Scripts />
       </body>

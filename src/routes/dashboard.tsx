@@ -1,15 +1,10 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router'
+import { AppShell } from '../components/layout/AppShell'
 
 export const Route = createFileRoute('/dashboard')({
   component: DashboardLayout,
 })
 
 function DashboardLayout() {
-  return (
-    <div data-area="dashboard-layout">
-      <p>PREIshare investor dashboard layout (shell comes next)</p>
-      {/* Child routes render here */}
-      <Outlet />
-    </div>
-  )
+  return <AppShell><Outlet /></AppShell>
 }
