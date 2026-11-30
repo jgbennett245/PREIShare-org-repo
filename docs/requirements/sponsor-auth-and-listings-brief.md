@@ -27,11 +27,29 @@ database access must stay on the server and never ship in the browser bundle.
 
 ## Current dashboard observations
 - Framework: TanStack Start + React + TypeScript (existing scaffold).
-- Routes found: _(list paths you actually saw, e.g. `/`, `/dashboard`)_
-- Listings today: _(mock data in component / hardcoded array / none)_
-- Auth today: _(none / placeholder UI / other)_
-- Gaps this sprint must close: login/signup, session-aware dashboard shell,
-  Postgres-backed list + create flows, env separation.
+- Routes found:
+  - `/` — `src/routes/index.tsx`
+  - `/about` — `src/routes/about.tsx`
+  - `/dashboard` — layout in `src/routes/dashboard/route.tsx`; index in
+    `src/routes/dashboard/index.tsx`, rendered inside the layout's `<Outlet />`.
+  - `src/routes/__root.tsx` provides the root document. No other dashboard
+    child routes are currently registered.
+- Listings today: no Postgres-backed listing data is connected. The dashboard
+  index initializes empty `unknown[]` holdings and activity data; the three
+  metric cards show placeholder values, and the portfolio/activity components
+  display empty-state messages.
+- Auth today: not wired. There are no login/signup routes or session guards on
+  `/dashboard`; the header only displays a static “Investor” placeholder.
+- Gaps this sprint must close:
+  - Login/signup is absent; add sponsor registration/sign-in and replace the
+    static user placeholder with real session state.
+  - `/dashboard` currently has no session-aware protection; enforce access for
+    signed-in sponsors.
+  - Listing reads and creates are not backed by Postgres; replace the empty
+    arrays with sponsor-owned persisted listings and read/create flows.
+  - No auth/database environment integration is wired yet; keep service-role
+    and other privileged secrets server-only when adding it, and expose only
+    intentionally client-safe Supabase values.
 
 ## Success criteria (how we know it worked)
 - [ ] A sponsor can sign up and log in and is redirected to a protected dashboard.
