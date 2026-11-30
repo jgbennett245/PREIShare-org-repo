@@ -65,14 +65,14 @@
 | ID | Check | Status | Notes |
 |----|--------|--------|-------|
 | X1 | Focus order / keyboard: menu and links reachable | Pass | Enter opens the menu, Tab reaches Overview, and Enter activates it. |
-| X2 | No layout jump when opening/closing mobile menu | Fail | Main content shifts down 70px while the menu is open, then returns; adjust `src/components/dashboard/MobileNav.tsx` if overlay behavior is required. |
+| X2 | No layout jump when opening/closing mobile menu | Pass | After the fix, main content stayed at 105px before, during, and after; the overlay link remains visible and keyboard-activatable. |
 | X3 | Stacking order: important metrics appear before low-priority lists on small screens | Pass | Metrics precede portfolio and activity cards on mobile. |
 
 ## Targeted fix log (one row per prompt cycle)
 
 | Cycle | Breakpoint | File(s) touched | Prompt summary (one sentence) | Result after re-test |
 |-------|------------|-----------------|-------------------------------|----------------------|
-| 1 |  |  |  |  |
+| 1 | Mobile (375px) | `src/components/dashboard/MobileNav.tsx` | Keep the mobile menu from shifting main content while retaining menu navigation. | Pass — main stayed at 105px before, during, and after; Overview remained visible and keyboard-activatable. |
 | 2 |  |  |  |  |
 | 3 |  |  |  |  |
 
@@ -80,8 +80,7 @@
 
 List anything still imperfect that you are **not** fixing in this sprint, with a reason (e.g. “Chart library deferred to next topic”).
 
-- The mobile header scrolls with page content; sticky behavior was not verified as a requirement. (`src/components/dashboard/AppShell.tsx`)
-- The mobile menu expands in normal flow and shifts the content by about 70px; an overlay would avoid that movement. (`src/components/dashboard/MobileNav.tsx`)
+- Deferred: the mobile header scrolls with page content. Sticky behavior can be considered if a fixed header is required. (`src/components/dashboard/AppShell.tsx`)
 - Portfolio and activity data are empty, so actual holding/activity row wrapping and long values could not be tested; the empty states fit. (`src/routes/dashboard/index.tsx`)
 
 ## Sign-off
@@ -89,7 +88,7 @@ List anything still imperfect that you are **not** fixing in this sprint, with a
 - [ ] Critical mobile checks M1–M7 pass
 - [x] Critical tablet checks T1–T5 pass
 - [x] Critical desktop checks D1–D5 pass
-- [x] No code changes were made during QA; no fix-log entries were needed
+- [x] Fix log filled for the responsive adjustment made during QA
 - [x] Touched components still match the architecture (no accidental full rewrite)
 
 **Ready for stakeholder handoff draft:** No
