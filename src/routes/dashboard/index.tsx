@@ -16,7 +16,12 @@ const stats = [
 function DashboardHomePage() {
   return (
     <div className="space-y-8">
-      <h1>Dashboard overview</h1>
+      <section aria-labelledby="dashboard-home-heading">
+        <h1 id="dashboard-home-heading">Welcome back</h1>
+        <p className="mt-2 max-w-prose text-slate-600">
+          Review your portfolio metrics and recent activity below.
+        </p>
+      </section>
       <section
         aria-label="Portfolio statistics"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
@@ -31,10 +36,7 @@ function DashboardHomePage() {
         ))}
       </section>
       <div className="grid gap-6 xl:grid-cols-2">
-        <PortfolioSummary
-          totalLabel="$300,000"
-          isSampleData
-        />
+        <PortfolioSummary totalLabel="$300,000" isSampleData />
         <RecentActivity isSampleData />
       </div>
     </div>

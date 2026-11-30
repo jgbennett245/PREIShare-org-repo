@@ -12,28 +12,30 @@ The following is the complete route-file inventory currently under `src/routes/`
 | `src/routes/__root.tsx` | (app root layout) | Existing shared root — do not replace casually |
 | `src/routes/index.tsx` | `/` | Redirects to `/dashboard` |
 | `src/routes/about.tsx` | `/about` | About page |
-| `src/routes/dashboard.tsx` | `/dashboard` | Dashboard layout |
+| `src/routes/dashboard/route.tsx` | `/dashboard` | Dashboard layout |
 | `src/routes/dashboard/index.tsx` | `/dashboard` | Dashboard overview |
 | `src/routes/dashboard/deals.tsx` | `/dashboard/deals` | Deals page |
 | `src/routes/dashboard/portfolio.tsx` | `/dashboard/portfolio` | Portfolio page |
 | `src/routes/dashboard/profile.tsx` | `/dashboard/profile` | Profile page |
 
-## Planned dashboard route tree
+## Dashboard route tree
 
 ```text
-/dashboard                 → layout route (shell: header + sidebar + outlet)
+/dashboard                 → layout route (shell: header + sidebar + outlet) [dashboard/route.tsx]
 /dashboard                 → index (investor home: metrics, portfolio summary, activity)
-/dashboard/portfolio       → placeholder child (future portfolio detail)
-/dashboard/activity        → placeholder child (future full activity feed)
+/dashboard/portfolio       → portfolio page
+/dashboard/deals           → deals page
+/dashboard/profile         → profile page
 ```
 
-## File map (exact files to create in a later step)
-| URL | Role | File to create | Wraps / renders |
+## Dashboard route file map
+| URL | Role | File | Wraps / renders |
 | --- | --- | --- | --- |
 | `/dashboard` | Layout route | `src/routes/dashboard/route.tsx` | Shared dashboard chrome; renders child via Outlet |
 | `/dashboard` | Index page | `src/routes/dashboard/index.tsx` | Investor dashboard home content |
-| `/dashboard/portfolio` | Placeholder | `src/routes/dashboard/portfolio.tsx` (or `portfolio/index.tsx` if folder form) | Stub page / “coming soon” |
-| `/dashboard/activity` | Placeholder | `src/routes/dashboard/activity.tsx` | Stub page / “coming soon” |
+| `/dashboard/portfolio` | Child route | `src/routes/dashboard/portfolio.tsx` | Portfolio view |
+| `/dashboard/deals` | Child route | `src/routes/dashboard/deals.tsx` | Deals list |
+| `/dashboard/profile` | Child route | `src/routes/dashboard/profile.tsx` | Profile view |
 
 ## Layout vs page responsibilities
 - **Layout (`route.tsx`)**: persistent navigation regions only (header, sidebar/mobile nav slot, main outlet). No metric card business content.
@@ -45,7 +47,6 @@ The following is the complete route-file inventory currently under `src/routes/`
 | --- | --- | --- |
 | Overview | `/dashboard` | Investor home base / portfolio metrics entry |
 | Portfolio | `/dashboard/portfolio` | Deeper portfolio tools (placeholder) |
-| Activity | `/dashboard/activity` | Recent activity expansion (placeholder) |
 
 ## Out of scope for this plan
 - Component prop designs and styling tokens (next architecture step)
@@ -58,4 +59,4 @@ The following is the complete route-file inventory currently under `src/routes/`
 - No unrelated existing routes were deleted during dashboard work.
 
 ## Open questions
-- Should the planned file map be updated to reflect dashboard routes that already exist, and is `/dashboard/activity` still intended to be added?
+None currently.
