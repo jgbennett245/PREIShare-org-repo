@@ -1,64 +1,40 @@
-export type HoldingSnapshot = {
+export type PortfolioHolding = {
   id: string
   name: string
+  /** Display string already formatted for UI, e.g. "$120,000" or "18%" */
   allocationLabel: string
-  valueLabel: string
 }
 
 export type PortfolioSummaryProps = {
   title?: string
-  totalLabel: string
-  holdings?: HoldingSnapshot[]
-  isSampleData?: boolean
+  holdings: PortfolioHolding[]
+  /** Optional total line for the snapshot */
+  totalLabel?: string
 }
 
-const DEFAULT_MOCK_HOLDINGS: HoldingSnapshot[] = [
-  {
-    id: 'h1',
-    name: 'Sample Multifamily Fund A',
-    allocationLabel: '40%',
-    valueLabel: '$120,000',
-  },
-  {
-    id: 'h2',
-    name: 'Sample Industrial Note B',
-    allocationLabel: '35%',
-    valueLabel: '$105,000',
-  },
-  {
-    id: 'h3',
-    name: 'Sample Cash Reserve',
-    allocationLabel: '25%',
-    valueLabel: '$75,000',
-  },
+/** MOCK PLACEHOLDER — replace with real portfolio data in a later sprint */
+export const MOCK_PORTFOLIO_HOLDINGS: PortfolioHolding[] = [
+  { id: 'h1', name: 'Riverfront Multifamily', allocationLabel: '42%' },
+  { id: 'h2', name: 'Cedar Retail Plaza', allocationLabel: '33%' },
+  { id: 'h3', name: 'Harbor Industrial', allocationLabel: '25%' },
 ]
 
 export function PortfolioSummary({
   title = 'Portfolio summary',
+  holdings,
   totalLabel,
-  holdings = DEFAULT_MOCK_HOLDINGS,
-  isSampleData = true,
 }: PortfolioSummaryProps) {
   return (
-    <section className="portfolio-summary" aria-labelledby="portfolio-summary-heading">
-      <div className="portfolio-summary__header">
-        <h2 id="portfolio-summary-heading">{title}</h2>
-        {isSampleData ? (
-          <p className="sample-data-banner" role="note">
-            Sample data — placeholders only, not live balances
-          </p>
-        ) : null}
-      </div>
-      <p className="portfolio-summary__total">
-        <span className="portfolio-summary__total-label">Total (sample)</span>
-        <span className="portfolio-summary__total-value">{totalLabel}</span>
-      </p>
-      <ul className="portfolio-summary__list">
+    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {totalLabel ? (
+        <p className="mt-1 text-sm text-slate-600">Total: {totalLabel}</p>
+      ) : null}
+      <ul className="mt-4 divide-y divide-slate-100">
         {holdings.map((item) => (
-          <li key={item.id} className="portfolio-summary__row">
-            <span className="portfolio-summary__name">{item.name}</span>
-            <span className="portfolio-summary__allocation">{item.allocationLabel}</span>
-            <span className="portfolio-summary__value">{item.valueLabel}</span>
+          <li key={item.id} className="flex items-center justify-between py-2 text-sm">
+            <span className="font-medium text-slate-800">{item.name}</span>
+            <span className="text-slate-600">{item.allocationLabel}</span>
           </li>
         ))}
       </ul>
