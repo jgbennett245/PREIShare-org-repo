@@ -10,14 +10,15 @@
 - Visit `/dashboard` to open the investor home base inside the app shell.
 - Use `/auth/login` or `/auth/signup` for Supabase email/password authentication.
 - Unauthenticated visitors are redirected away from `/dashboard`; signed-in users can sign out from the dashboard header.
+- `/dashboard/listings` loads the signed-in sponsor's listings; `/dashboard/listings/new` submits a new listing.
 - Desktop: persistent sidebar navigation + header branding/actions region.
 - Narrow widths: desktop sidebar is hidden; MobileNav opens an overlay menu.
 - Home composition shows:
   - Three metric cards with placeholder values.
   - Portfolio summary and recent activity regions with empty-state messaging; no holdings or activity rows are loaded.
-- The routing plan currently registers only the dashboard layout and index; additional dashboard sections are not part of this demo.
+- Dashboard routes include the layout and home index plus listing index and create pages; other sections are not part of this demo.
 
-**Out of scope for this demo:** live Supabase listing data, editing holdings, or production deployment hardening.
+**Out of scope for this demo:** verified live Supabase listing flows, listing edits/deletes, or production deployment hardening.
 
 ## 2. Requirements traceability
 
@@ -36,18 +37,19 @@
 
 ## 4. Known limitations (honest baseline)
 
-- **Placeholder data only:** metric values are placeholders, and the holdings/activity arrays are empty; no production data is loaded.
+- **Dashboard home data is still placeholder-only:** metric values are placeholders, and the holdings/activity arrays are empty.
+- **Listing flow verification pending:** server-backed list and create routes use the signed-in user's Supabase session, but have not been tested against live Supabase data or RLS in this environment.
 - **Auth runtime verification pending:** email/password login and signup, a server-verified dashboard session guard, and sign-out are implemented. They require configured Supabase environment variables, and the live provider flow has not been tested in this environment.
-- **No mutations:** read-only UI shell; no forms that persist changes.
-- **Route scope:** The requirements brief lists nested dashboard section placeholders as in-sprint, but the current routing plan/tree contains only the layout and index routes. Confirm whether those child routes are required before treating the sprint as complete.
+- **No edit/delete workflows:** listing creation is available, but listing edits and deletes are not implemented.
+- **Route scope:** The current tree contains dashboard home and listing routes; confirm whether other nested sections are required before treating the sprint as complete.
 - **QA residual risks:** `docs/responsive-qa-checklist.md` records M2 as Fail: the mobile header scrolls away with page content; sticky behavior is deferred pending a product decision, and the critical mobile sign-off remains unchecked. M9 is also Fail because the empty activity data did not allow row/timestamp wrapping to be tested. Long holdings/activity content was not available to test (M8/D6); the empty states did fit.
 - **QA handoff status:** Not ready for stakeholder sign-off until the mobile header decision and the untested real-content cases are resolved or explicitly accepted.
 
 ## 5. Recommended next sprint work
 
 1. Reconcile the requirements brief's nested-section scope with the current layout/index-only route plan before adding child routes.
-2. Connect loaders/server functions to Supabase for real portfolio and activity reads.
-3. Connect the empty dashboard arrays to validated, typed listing and activity data.
+2. Verify listing reads and creates against configured Supabase, including owner-scoped RLS behavior.
+3. Connect the empty dashboard arrays to validated, typed portfolio and activity data.
 4. Re-run responsive QA with populated holdings/activity fixtures, long labels, and timestamps; confirm whether the mobile header should be sticky.
 5. Stakeholder demo script: authenticated happy path on mobile + desktop with one real portfolio fixture.
 

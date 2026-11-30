@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PropertyListingStatus } from '../lib/supabase/types'
+import type { PropertyListingStatus } from '../supabase/types'
 
 const listingStatuses = ['draft', 'published', 'archived'] as const satisfies readonly PropertyListingStatus[]
 const titleSchema = z.string().trim().min(1, 'Title is required').max(200)

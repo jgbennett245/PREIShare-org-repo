@@ -1,6 +1,8 @@
 export type ListingFormValues = {
   title: string
+  address_line1: string
   city: string
+  price: number
   description?: string
 }
 
@@ -27,7 +29,9 @@ export function ListingForm({
 
         void onSubmit({
           title: String(data.get('title') ?? ''),
+          address_line1: String(data.get('address_line1') ?? ''),
           city: String(data.get('city') ?? ''),
+          price: Number(data.get('price')),
           ...(description ? { description } : {}),
         })
       }}
@@ -42,8 +46,32 @@ export function ListingForm({
       </div>
 
       <div>
+        <label htmlFor="listing-address">Street address</label>
+        <input
+          id="listing-address"
+          name="address_line1"
+          type="text"
+          required
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div>
         <label htmlFor="listing-city">City</label>
         <input id="listing-city" name="city" type="text" required disabled={isSubmitting} />
+      </div>
+
+      <div>
+        <label htmlFor="listing-price">Price</label>
+        <input
+          id="listing-price"
+          name="price"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          disabled={isSubmitting}
+        />
       </div>
 
       <div>
