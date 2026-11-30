@@ -5,7 +5,7 @@ import type { Database } from '../lib/supabase/types'
 import {
   createListingSchema,
   updateListingSchema,
-} from '../server/schema'
+} from '../lib/listings/schema'
 
 export type ListingRow = Database['public']['Tables']['property_listings']['Row']
 
