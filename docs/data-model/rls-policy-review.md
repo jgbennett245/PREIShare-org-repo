@@ -1,0 +1,32 @@
+-- # RLS policy review — property_listings
+--
+-- ## Migration file
+-- - Path: supabase/migrations/20250321000000_property_listings.sql
+-- - What it creates: table, indexes, updated_at trigger, RLS + policies
+--
+-- ## How to apply
+-- 1. Open Supabase Dashboard → SQL → New query
+-- 2. Paste the full migration contents
+-- 3. Run and confirm success
+-- 4. Table Editor → property_listings → confirm RLS enabled
+--
+-- ## Policies (plain language)
+-- | Policy | Operation | Who | Rule |
+-- |--------|-----------|-----|------|
+-- | ...    | SELECT    | authenticated | owner_id = auth.uid() |
+-- | ...    | INSERT    | authenticated | with check owner_id = auth.uid() |
+-- | ...    | UPDATE    | authenticated | using + with check owner_id = auth.uid() |
+-- | ...    | DELETE    | authenticated | owner_id = auth.uid() |
+--
+-- ## Alignment with design doc
+-- - Columns match property-listings-schema.md: yes/no + notes
+-- - Missing policies: none | list gaps
+-- - Overly open grants: none | list any USING (true) / public roles
+--
+-- ## Risks and open questions
+-- - e.g. Should published listings be readable by other sponsors later?
+-- - Service role bypasses RLS — keep service key server-only (next steps)
+--
+-- ## Sign-off
+-- - Reviewed by: John Bennett
+-- - Date: 2026-11-29
