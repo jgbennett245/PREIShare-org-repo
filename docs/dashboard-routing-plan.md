@@ -5,11 +5,18 @@ Map investor-facing dashboard URLs to TanStack Start route files before any UI g
 Source requirements: `docs/preishare-dashboard-requirements.md`.
 
 ## Current app inventory (as found)
+The following is the complete route-file inventory currently under `src/routes/`.
+
 | File / folder | Likely URL | Notes |
 | --- | --- | --- |
 | `src/routes/__root.tsx` | (app root layout) | Existing shared root — do not replace casually |
-| `src/routes/index.tsx` | `/` | Existing marketing or app home |
-| _(add every route file you actually found)_ | | |
+| `src/routes/index.tsx` | `/` | Redirects to `/dashboard` |
+| `src/routes/about.tsx` | `/about` | About page |
+| `src/routes/dashboard.tsx` | `/dashboard` | Dashboard layout |
+| `src/routes/dashboard/index.tsx` | `/dashboard` | Dashboard overview |
+| `src/routes/dashboard/deals.tsx` | `/dashboard/deals` | Deals page |
+| `src/routes/dashboard/portfolio.tsx` | `/dashboard/portfolio` | Portfolio page |
+| `src/routes/dashboard/profile.tsx` | `/dashboard/profile` | Profile page |
 
 ## Planned dashboard route tree
 
@@ -51,3 +58,4 @@ Source requirements: `docs/preishare-dashboard-requirements.md`.
 - No unrelated existing routes were deleted during dashboard work.
 
 ## Open questions
+- Should the planned file map be updated to reflect dashboard routes that already exist, and is `/dashboard/activity` still intended to be added?
