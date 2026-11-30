@@ -1,89 +1,84 @@
-# Property Listings Data Model & Auth Boundaries
+# Property Listings Data Model
 
-> Sprint 4 design doc for PREIshare. Source of truth for migrations and RLS.
-> Inputs: docs/requirements/sponsor-auth-and-listings-brief.md,
->         docs/setup/supabase-env-checklist.md
+## Purpose and requirements
 
-## 1. Purpose
+This design supports the sponsor workflow in
+[`sponsor-auth-and-listings-brief.md`](../requirements/sponsor-auth-and-listings-brief.md):
+authenticated sponsors create listings and read only their own listings from
+PostgreSQL. The application must derive ownership from the signed-in Supabase
+user, and privileged keys must remain server-only.
 
-Sponsors sign in and manage **real** property listings stored in Postgres.
-No mock arrays in the browser. Secrets (service-role key) never ship to the client.
+The brief does not prescribe listing attributes or lifecycle states. The
+columns and status values below are the proposed initial model; the ownership,
+create/read, and secret-boundary rules are the product requirements.
 
-## 2. Entity: `property_listings`
+## Table: `property_listings`
 
-| Column | Type (Postgres) | Nullable | Notes |
-|--------|-----------------|----------|-------|
-| `id` | `uuid` | no | Primary key; default `gen_random_uuid()` |
-| `owner_id` | `uuid` | no | FK → `auth.users(id)`; the sponsor who owns the row |
-| `title` | `text` | no | Short display name |
-| `description` | `text` | yes | Longer listing copy |
-| `address_line1` | `text` | no | Street address |
-| `city` | `text` | no | |
-| `region` | `text` | yes | State / province |
-| `postal_code` | `text` | yes | |
-| `country` | `text` | no | Default `'US'` unless brief says otherwise |
-| `price` | `numeric(12,2)` | no | Asking or share price; always >= 0 |
-| `status` | `text` | no | One of: `draft`, `published`, `archived` |
-| `created_at` | `timestamptz` | no | Default `now()` |
-| `updated_at` | `timestamptz` | no | Default `now()`; bump on update |
+| Column | PostgreSQL type | Nullable | Default / constraint | Purpose |
+|---|---|---:|---|---|
+| `id` | `uuid` | No | `gen_random_uuid()`; primary key | Listing identifier |
+| `owner_id` | `uuid` | No | Foreign key to `auth.users(id)` | Sponsor who created the listing |
+| `title` | `text` | No | — | Short listing name |
+| `description` | `text` | Yes | — | Listing description |
+| `address_line1` | `text` | No | — | Street address |
+| `city` | `text` | No | — | City |
+| `region` | `text` | Yes | — | State, province, or equivalent |
+| `postal_code` | `text` | Yes | — | Postal code |
+| `country` | `text` | No | Default `'US'` | ISO 3166-1 alpha-2 country code; US is the initial default |
+| `price` | `numeric(12,2)` | No | Check `price >= 0` | Listing price |
+| `status` | `text` | No | Default `'draft'`; check in `draft`, `published`, `archived` | Listing lifecycle state |
+| `created_at` | `timestamptz` | No | `now()` | Creation time |
+| `updated_at` | `timestamptz` | No | `now()`; refresh with a before-update trigger | Last-modified time |
 
-### Indexes (recommended)
-- Primary key on `id`
-- Index on `owner_id` (filter "my listings")
-- Optional index on `status` if dashboards filter by published/draft often
+Use a `text` column with a `CHECK` constraint for `status`, not a PostgreSQL
+enum. This keeps the allowed initial states explicit while allowing a later
+migration to change the set without managing a separately created enum type.
+The brief only requires create and read flows; publishing, archiving, and
+listing edits are not part of this sprint's required behavior.
 
-### Out of scope for this sprint
-- Images / media tables
-- Full-text search / pgvector embeddings (later sprint)
-- Multi-sponsor shared ownership
+## Ownership and deletion
 
-## 3. Ownership model
+- `owner_id` references `auth.users(id)` with `ON DELETE CASCADE`. Removing an
+  auth user therefore removes that sponsor's listings; this design does not
+  retain listings after account deletion.
+- On insert, the server derives `owner_id` from the authenticated session.
+  Never trust a client-supplied owner to select or change ownership.
+- Add an index on `owner_id` for sponsor-scoped listing reads. The primary key
+  already indexes `id`.
 
-- Every listing row **must** have `owner_id` set to the Supabase Auth user id of the sponsor who created it.
-- `owner_id` references `auth.users(id)` with `ON DELETE CASCADE` (if the auth user is removed, their listings go too)—or `ON DELETE RESTRICT` if the brief prefers soft-delete later; pick one and document it.
-- Application code never lets a client supply a different `owner_id` than the signed-in user on insert.
+## Row-level security
 
-## 4. Proposed Row Level Security (RLS) — plain language
+Enable RLS on `property_listings`. For this sprint, create only the policies
+needed for the brief's create/read contract:
 
-Enable RLS on `property_listings`. No policy = no access.
+| Policy | Command | Rule |
+|---|---|---|
+| `listings_select_own` | `SELECT` | `owner_id = auth.uid()` |
+| `listings_insert_own` | `INSERT` | `WITH CHECK (owner_id = auth.uid())` |
 
-| Policy name (suggested) | Command | Who | Rule |
-|-------------------------|---------|-----|------|
-| `listings_select_own` | SELECT | authenticated | `owner_id = auth.uid()` |
-| `listings_insert_own` | INSERT | authenticated | `owner_id = auth.uid()` (WITH CHECK) |
-| `listings_update_own` | UPDATE | authenticated | `owner_id = auth.uid()` (USING + WITH CHECK) |
-| `listings_delete_own` | DELETE | authenticated | `owner_id = auth.uid()` |
+No policy means no access: anonymous users have no listing access, and
+authenticated sponsors cannot read another sponsor's rows. Do not add a
+public-read policy. Add update/delete policies only if a later product
+requirement includes those operations.
 
-Notes:
-- Anonymous (logged-out) users get **no** listing access in this sprint.
-- Do **not** add a public "read all published listings" policy unless the requirements brief explicitly asks for it.
-- Service-role key bypasses RLS; it must only be used on the server for admin/maintenance tasks, never in browser code.
+## Server and browser boundary
 
-## 5. Server vs browser operation map
+- Listing reads and creates run through server-side loaders/actions using the
+  signed-in user's session, so RLS applies.
+- The service-role key and other privileged secrets are server-only. Browser
+  code may use only intentionally exposed Supabase URL and anon/publishable
+  values; those values do not bypass RLS.
+- Do not commit real environment values. See
+  [`supabase-env-checklist.md`](../setup/supabase-env-checklist.md).
 
-| Operation | Runs where | Client type | Notes |
-|-----------|------------|-------------|-------|
-| Sign up / sign in / sign out | Browser + Supabase Auth | Browser (anon/public key + user session) | No service-role |
-| Session check for protected routes | Server loader / middleware | Server Supabase client with user cookies/session | Redirect if no session |
-| List my listings | Server loader | Server client as the user (RLS applies) | Prefer server so UI gets trusted data |
-| Create listing | Server action | Server client as the user; set `owner_id` from session | Validate fields server-side |
-| Update / archive listing | Server action | Server client as the user | RLS blocks cross-owner edits |
-| Admin bulk jobs (out of scope) | Server only | Service-role | Never import service-role into client bundles |
+## Migration acceptance checks
 
-### Environment boundary reminder
-- `VITE_` / public: Supabase URL + anon (public) key only.
-- Server-only: service-role key (and any DB URLs). See docs/setup/supabase-env-checklist.md.
-
-## 6. Acceptance checks for the next (migration) step
-
-- [ ] Table `property_listings` matches the column list above
-- [ ] `owner_id` FK to `auth.users`
-- [ ] RLS enabled with own-row SELECT/INSERT/UPDATE/DELETE policies
-- [ ] No policy grants world-readable access by accident
-- [ ] Migration file is the only place SQL is introduced—not ad-hoc dashboard clicks without a recorded migration
-
-## 7. Open questions (resolve before or during migration)
-
-- Default `country` value if sponsors are multi-country
-- Whether `status` should be a Postgres enum type vs text + check constraint
-- Soft-delete (`deleted_at`) vs hard DELETE for this sprint
+- [ ] Create `property_listings` with the columns, defaults, and checks above.
+- [ ] Reference `auth.users(id)` from `owner_id` with `ON DELETE CASCADE`.
+- [ ] Add the `owner_id` index and enable RLS.
+- [ ] Keep `updated_at` current with a before-update trigger.
+- [ ] Add own-row `SELECT` and `INSERT` policies; add no anonymous or public
+  listing access.
+- [ ] Verify inserts derive `owner_id` from the authenticated user and that a
+  sponsor cannot read another sponsor's listings.
+- [ ] Keep privileged keys out of browser code and committed environment files.
