@@ -8,11 +8,17 @@ export async function getSession() {
 }
 
 export async function getUser() {
-  const session = await getSession()
-  return session?.user ?? null
+  const supabase = createUserScopedServerSupabaseClient()
+  const { data, error } = await supabase.auth.getUser()
+
+  if (error?.name === 'AuthSessionMissingError') return null
+  if (error) throw error
+
+  return data.user
 }
 
 export async function signOut() {
   const supabase = createUserScopedServerSupabaseClient()
-  await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  if (error) throw error
 }

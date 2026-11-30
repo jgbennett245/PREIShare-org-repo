@@ -8,6 +8,8 @@
 ## 1. Demo today (what investors can click)
 
 - Visit `/dashboard` to open the investor home base inside the app shell.
+- Use `/auth/login` or `/auth/signup` for Supabase email/password authentication.
+- Unauthenticated visitors are redirected away from `/dashboard`; signed-in users can sign out from the dashboard header.
 - Desktop: persistent sidebar navigation + header branding/actions region.
 - Narrow widths: desktop sidebar is hidden; MobileNav opens an overlay menu.
 - Home composition shows:
@@ -15,7 +17,7 @@
   - Portfolio summary and recent activity regions with empty-state messaging; no holdings or activity rows are loaded.
 - The routing plan currently registers only the dashboard layout and index; additional dashboard sections are not part of this demo.
 
-**Out of scope for this demo:** live Supabase data, login/auth gates, editing holdings, or production deployment hardening.
+**Out of scope for this demo:** live Supabase listing data, editing holdings, or production deployment hardening.
 
 ## 2. Requirements traceability
 
@@ -35,7 +37,7 @@
 ## 4. Known limitations (honest baseline)
 
 - **Placeholder data only:** metric values are placeholders, and the holdings/activity arrays are empty; no production data is loaded.
-- **Auth not wired:** any investor can open the shell routes; no session or role checks yet.
+- **Auth runtime verification pending:** email/password login and signup, a server-verified dashboard session guard, and sign-out are implemented. They require configured Supabase environment variables, and the live provider flow has not been tested in this environment.
 - **No mutations:** read-only UI shell; no forms that persist changes.
 - **Route scope:** The requirements brief lists nested dashboard section placeholders as in-sprint, but the current routing plan/tree contains only the layout and index routes. Confirm whether those child routes are required before treating the sprint as complete.
 - **QA residual risks:** `docs/responsive-qa-checklist.md` records M2 as Fail: the mobile header scrolls away with page content; sticky behavior is deferred pending a product decision, and the critical mobile sign-off remains unchecked. M9 is also Fail because the empty activity data did not allow row/timestamp wrapping to be tested. Long holdings/activity content was not available to test (M8/D6); the empty states did fit.
@@ -45,10 +47,9 @@
 
 1. Reconcile the requirements brief's nested-section scope with the current layout/index-only route plan before adding child routes.
 2. Connect loaders/server functions to Supabase for real portfolio and activity reads.
-3. Add authentication and protect `/dashboard` for signed-in investors only.
-4. Replace empty `unknown[]` data with validated typed API/DTO shapes; keep presentational components stable.
-5. Re-run responsive QA with populated holdings/activity fixtures, long labels, and timestamps; confirm whether the mobile header should be sticky.
-6. Stakeholder demo script: happy path on mobile + desktop with one real portfolio fixture.
+3. Connect the empty dashboard arrays to validated, typed listing and activity data.
+4. Re-run responsive QA with populated holdings/activity fixtures, long labels, and timestamps; confirm whether the mobile header should be sticky.
+5. Stakeholder demo script: authenticated happy path on mobile + desktop with one real portfolio fixture.
 
 ## 6. Artifact index (for handoff package)
 

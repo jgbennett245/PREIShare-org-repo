@@ -25,16 +25,6 @@ export function Header({ title = 'Dashboard', actions }: HeaderProps) {
 
       <div className="flex items-center gap-3">
         {actions}
-        {/* Placeholder only — replace with real session UI in a later auth topic */}
-        <div
-          className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2 py-1"
-          aria-label="Signed-in user placeholder"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-medium text-slate-700">
-            IN
-          </span>
-          <span className="hidden text-sm text-slate-700 sm:inline">Investor</span>
-        </div>
       </div>
     </header>
   )

@@ -32,28 +32,30 @@ database access must stay on the server and never ship in the browser bundle.
   - `/about` — `src/routes/about.tsx`
   - `/dashboard` — layout in `src/routes/dashboard/route.tsx`; index in
     `src/routes/dashboard/index.tsx`, rendered inside the layout's `<Outlet />`.
+  - `/auth/login` and `/auth/signup` — email/password routes in
+    `src/routes/auth/login.tsx` and `src/routes/auth/signup.tsx`.
   - `src/routes/__root.tsx` provides the root document. No other dashboard
     child routes are currently registered.
 - Listings today: no Postgres-backed listing data is connected. The dashboard
   index initializes empty `unknown[]` holdings and activity data; the three
   metric cards show placeholder values, and the portfolio/activity components
   display empty-state messages.
-- Auth today: not wired. There are no login/signup routes or session guards on
-  `/dashboard`; the header only displays a static “Investor” placeholder.
+- Auth today: email/password login and signup use the browser Supabase client.
+  The `/dashboard` layout checks the current user through a server function and
+  redirects unauthenticated visitors to `/auth/login`; the header provides
+  sign-out. These flows require Supabase environment configuration and have not
+  yet been verified against the live project.
 - Gaps this sprint must close:
-  - Login/signup is absent; add sponsor registration/sign-in and replace the
-    static user placeholder with real session state.
-  - `/dashboard` currently has no session-aware protection; enforce access for
-    signed-in sponsors.
   - Listing reads and creates are not backed by Postgres; replace the empty
     arrays with sponsor-owned persisted listings and read/create flows.
-  - No auth/database environment integration is wired yet; keep service-role
-    and other privileged secrets server-only when adding it, and expose only
-    intentionally client-safe Supabase values.
+  - Auth is wired but still needs a configured-project smoke test; listing
+    database integration remains outstanding. Keep service-role and other
+    privileged secrets server-only, exposing only intentionally client-safe
+    Supabase values.
 
 ## Success criteria (how we know it worked)
-- [ ] A sponsor can sign up and log in and is redirected to a protected dashboard.
-- [ ] Logged-out users cannot open protected dashboard listing pages.
+- [ ] A sponsor can sign up and log in and is redirected to a protected dashboard (implementation present; live Supabase flow needs verification).
+- [ ] Logged-out users cannot open protected dashboard listing pages (session guard implemented; verify with configured Supabase).
 - [ ] Creating a listing persists it in Postgres and it appears after refresh.
 - [ ] A sponsor only sees their own listings (row-level security intentional).
 - [ ] No service-role or other secret key appears in client bundle or committed `.env`.
