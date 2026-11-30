@@ -10,21 +10,6 @@ export const dashboardNavItems: NavItemConfig[] = [
     path: '/dashboard',
     title: 'Dashboard overview',
   },
-  {
-    label: 'Portfolio',
-    path: '/dashboard/portfolio',
-    title: 'Your portfolio',
-  },
-  {
-    label: 'Deals',
-    path: '/dashboard/deals',
-    title: 'Open deals',
-  },
-  {
-    label: 'Profile',
-    path: '/dashboard/profile',
-    title: 'Your profile',
-  },
 ];
 
 export function getPageTitle(pathname: string): string {
