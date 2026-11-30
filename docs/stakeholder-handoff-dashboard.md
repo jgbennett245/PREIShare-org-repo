@@ -9,12 +9,11 @@
 
 - Visit `/dashboard` to open the investor home base inside the app shell.
 - Desktop: persistent sidebar navigation + header branding/actions region.
-- Narrow widths: sidebar collapses; mobile navigation pattern is available (see QA notes).
+- Narrow widths: desktop sidebar is hidden; MobileNav opens an overlay menu.
 - Home composition shows:
-  - Metric cards (placeholder / mock values)
-  - Portfolio summary region (mock)
-  - Recent activity list (mock)
-  - Empty-state messaging when a list has no items (if implemented)
+  - Three metric cards with placeholder values.
+  - Portfolio summary and recent activity regions with empty-state messaging; no holdings or activity rows are loaded.
+- The routing plan currently registers only the dashboard layout and index; additional dashboard sections are not part of this demo.
 
 **Out of scope for this demo:** live Supabase data, login/auth gates, editing holdings, or production deployment hardening.
 
@@ -22,31 +21,34 @@
 
 | Success criterion (from requirements brief) | Status | Evidence |
 | --- | --- | --- |
-| [Paste criterion 1 verbatim] | Met / Partial / Not yet | e.g. `src/routes/dashboard/index.tsx`, `MetricCard` |
-| [Paste criterion 2 verbatim] | Met / Partial / Not yet | e.g. `docs/responsive-qa-checklist.md` — mobile nav pass |
-| [Paste criterion 3 verbatim] | Met / Partial / Not yet | e.g. routing plan + `src/routes/dashboard/route.tsx` |
+| An investor can open the dashboard home route in the browser | Met | `src/routes/dashboard/route.tsx`, `src/routes/dashboard/index.tsx`; `/dashboard` loaded during `docs/responsive-qa-checklist.md` QA |
+| Header, navigation, metrics, and activity regions are all visible on desktop | Met | `src/components/dashboard/AppShell.tsx`, `Header.tsx`, `Sidebar.tsx`, `MetricCard.tsx`, `PortfolioSummary.tsx`, `RecentActivity.tsx`; checklist D1–D5 |
+| On a narrow (mobile) width, navigation remains usable (e.g. mobile nav pattern) | Met | `src/components/dashboard/MobileNav.tsx`, `Sidebar.tsx`, `AppShell.tsx`; checklist M3–M5, X1–X2 |
 
 ## 3. Decisions made (so the next topic does not re-litigate them)
 
 - **Routing:** Dashboard lives under a TanStack Start file-based route tree (`src/routes/dashboard/route.tsx` layout + `src/routes/dashboard/index.tsx` home).
 - **Shell regions:** AppShell composes Header, Sidebar/MobileNav, and main content outlet per `docs/dashboard-component-architecture.md`.
-- **Widgets:** MetricCard, PortfolioSummary, and RecentActivity are separate components so data wiring later does not require a full rewrite of the page.
-- **Responsive approach:** [Summarize breakpoints / mobile nav choice from QA checklist—e.g. sidebar hidden below tablet; hamburger opens MobileNav].
+- **Widgets:** MetricCard, PortfolioSummary, and RecentActivity are separate components; the home page currently shows placeholder metrics and empty states.
+- **Responsive approach:** At mobile widths below the `md` breakpoint, Sidebar is hidden and MobileNav opens an overlay menu; both menus use the shared Overview → `/dashboard` navigation item. At tablet/desktop widths (`md` and above), Sidebar is shown and MobileNav is hidden. QA checked 375px, 768px, and 1280px; the metric grid rendered 1, 2, and 3 columns respectively. Opening the mobile menu no longer shifts main content.
 
 ## 4. Known limitations (honest baseline)
 
-- **Mock data only:** metrics, portfolio figures, and activity rows are placeholders—not PostgreSQL/Supabase.
+- **Placeholder data only:** metric values are placeholders, and the holdings/activity arrays are empty; no production data is loaded.
 - **Auth not wired:** any investor can open the shell routes; no session or role checks yet.
 - **No mutations:** read-only UI shell; no forms that persist changes.
-- **QA residual risks:** [Copy any open items from `docs/responsive-qa-checklist.md`].
+- **Route scope:** The requirements brief lists nested dashboard section placeholders as in-sprint, but the current routing plan/tree contains only the layout and index routes. Confirm whether those child routes are required before treating the sprint as complete.
+- **QA residual risks:** `docs/responsive-qa-checklist.md` records M2 as Fail: the mobile header scrolls away with page content; sticky behavior is deferred pending a product decision, and the critical mobile sign-off remains unchecked. M9 is also Fail because the empty activity data did not allow row/timestamp wrapping to be tested. Long holdings/activity content was not available to test (M8/D6); the empty states did fit.
+- **QA handoff status:** Not ready for stakeholder sign-off until the mobile header decision and the untested real-content cases are resolved or explicitly accepted.
 
 ## 5. Recommended next sprint work
 
-1. Connect loaders/server functions to Supabase for real portfolio and activity reads.
-2. Add authentication and protect `/dashboard` for signed-in investors only.
-3. Replace mock props with typed API/DTO shapes; keep presentational components stable.
-4. Re-run the responsive QA checklist against real content lengths (long names, empty vs full lists).
-5. Stakeholder demo script: happy path on mobile + desktop with one real portfolio fixture.
+1. Reconcile the requirements brief's nested-section scope with the current layout/index-only route plan before adding child routes.
+2. Connect loaders/server functions to Supabase for real portfolio and activity reads.
+3. Add authentication and protect `/dashboard` for signed-in investors only.
+4. Replace empty `unknown[]` data with validated typed API/DTO shapes; keep presentational components stable.
+5. Re-run responsive QA with populated holdings/activity fixtures, long labels, and timestamps; confirm whether the mobile header should be sticky.
+6. Stakeholder demo script: happy path on mobile + desktop with one real portfolio fixture.
 
 ## 6. Artifact index (for handoff package)
 
