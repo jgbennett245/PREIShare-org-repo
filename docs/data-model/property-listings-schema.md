@@ -33,8 +33,9 @@ create/read, and secret-boundary rules are the product requirements.
 Use a `text` column with a `CHECK` constraint for `status`, not a PostgreSQL
 enum. This keeps the allowed initial states explicit while allowing a later
 migration to change the set without managing a separately created enum type.
-The brief only requires create and read flows; publishing, archiving, and
-listing edits are not part of this sprint's required behavior.
+The brief requires create and read flows. Update and delete access is
+constrained below, but user-facing edit/delete workflows and publishing or
+archiving behavior remain outside the required brief.
 
 ## Ownership and deletion
 
@@ -42,34 +43,47 @@ listing edits are not part of this sprint's required behavior.
   auth user therefore removes that sponsor's listings; this design does not
   retain listings after account deletion.
 - On insert, the server derives `owner_id` from the authenticated session.
-  Never trust a client-supplied owner to select or change ownership.
+  Never trust a client-supplied owner to select or change ownership. Updates
+  must not change `owner_id`.
 - Add an index on `owner_id` for sponsor-scoped listing reads. The primary key
   already indexes `id`.
 
 ## Row-level security
 
-Enable RLS on `property_listings`. For this sprint, create only the policies
-needed for the brief's create/read contract:
+Enable RLS on `property_listings` and add these owner-scoped policies:
 
 | Policy | Command | Rule |
 |---|---|---|
 | `listings_select_own` | `SELECT` | `owner_id = auth.uid()` |
 | `listings_insert_own` | `INSERT` | `WITH CHECK (owner_id = auth.uid())` |
+| `listings_update_own` | `UPDATE` | `USING (owner_id = auth.uid())` and `WITH CHECK (owner_id = auth.uid())` |
+| `listings_delete_own` | `DELETE` | `owner_id = auth.uid()` |
 
 No policy means no access: anonymous users have no listing access, and
-authenticated sponsors cannot read another sponsor's rows. Do not add a
-public-read policy. Add update/delete policies only if a later product
-requirement includes those operations.
+authenticated sponsors cannot read, update, or delete another sponsor's rows.
+The update `WITH CHECK` also prevents an owner from transferring a row by
+changing `owner_id`. Do not add a public-read policy.
 
 ## Server and browser boundary
 
-- Listing reads and creates run through server-side loaders/actions using the
-  signed-in user's session, so RLS applies.
+- Listing reads run through server-side loaders; creates and updates run
+  through server-side actions. All use the signed-in user's session so RLS
+  applies. The application must derive `owner_id` from that session on create
+  and must not allow updates to change ownership.
 - The service-role key and other privileged secrets are server-only. Browser
   code may use only intentionally exposed Supabase URL and anon/publishable
   values; those values do not bypass RLS.
 - Do not commit real environment values. See
   [`supabase-env-checklist.md`](../setup/supabase-env-checklist.md).
+
+## Deferred scope and open question
+
+- Deferred: images/media, full-text search or embeddings, and multi-owner
+  listings. Do not add tables, vector fields, or shared-owner behavior for
+  these without a later product decision.
+- Open question: may sponsors delete their own listings in the product, or
+  should they only archive them? The owner-scoped `DELETE` policy defines the
+  database boundary, not whether a delete action appears in the UI.
 
 ## Migration acceptance checks
 
@@ -77,8 +91,9 @@ requirement includes those operations.
 - [ ] Reference `auth.users(id)` from `owner_id` with `ON DELETE CASCADE`.
 - [ ] Add the `owner_id` index and enable RLS.
 - [ ] Keep `updated_at` current with a before-update trigger.
-- [ ] Add own-row `SELECT` and `INSERT` policies; add no anonymous or public
-  listing access.
+- [ ] Add own-row `SELECT`, `INSERT`, `UPDATE`, and `DELETE` policies; update
+  must use both `USING` and `WITH CHECK`; add no anonymous or public access.
 - [ ] Verify inserts derive `owner_id` from the authenticated user and that a
-  sponsor cannot read another sponsor's listings.
+  sponsor cannot read, update, or delete another sponsor's listings or change
+  their own `owner_id`.
 - [ ] Keep privileged keys out of browser code and committed environment files.
