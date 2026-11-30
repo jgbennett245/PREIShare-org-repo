@@ -54,10 +54,10 @@ Enable RLS on `property_listings` and add these owner-scoped policies:
 
 | Policy | Command | Rule |
 |---|---|---|
-| `listings_select_own` | `SELECT` | `owner_id = auth.uid()` |
-| `listings_insert_own` | `INSERT` | `WITH CHECK (owner_id = auth.uid())` |
-| `listings_update_own` | `UPDATE` | `USING (owner_id = auth.uid())` and `WITH CHECK (owner_id = auth.uid())` |
-| `listings_delete_own` | `DELETE` | `owner_id = auth.uid()` |
+| `property_listings_select_own` | `SELECT` | `owner_id = auth.uid()` |
+| `property_listings_insert_own` | `INSERT` | `WITH CHECK (owner_id = auth.uid())` |
+| `property_listings_update_own` | `UPDATE` | `USING (owner_id = auth.uid())` and `WITH CHECK (owner_id = auth.uid())` |
+| `property_listings_delete_own` | `DELETE` | `owner_id = auth.uid()` |
 
 No policy means no access: anonymous users have no listing access, and
 authenticated sponsors cannot read, update, or delete another sponsor's rows.

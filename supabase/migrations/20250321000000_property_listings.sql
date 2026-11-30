@@ -5,12 +5,12 @@ create table if not exists public.property_listings (
   owner_id uuid not null references auth.users (id) on delete cascade,
   title text not null,
   description text,
-  address_line1 text,
-  city text,
-  state text,
+  address_line1 text not null,
+  city text not null,
+  region text,
   postal_code text,
-  country text default 'US',
-  price_cents integer check (price_cents is null or price_cents >= 0),
+  country text not null default 'US',
+  price numeric(12,2) not null check (price >= 0),
   status text not null default 'draft'
     check (status in ('draft', 'published', 'archived')),
   created_at timestamptz not null default now(),
@@ -23,7 +23,7 @@ create index if not exists property_listings_owner_id_idx
 create index if not exists property_listings_status_idx
   on public.property_listings (status);
 
-create or replace function public.set_updated_at()
+create or replace function public.set_property_listings_updated_at()
 returns trigger
 language plpgsql
 as $$
@@ -37,7 +37,7 @@ drop trigger if exists property_listings_set_updated_at on public.property_listi
 create trigger property_listings_set_updated_at
 before update on public.property_listings
 for each row
-execute function public.set_updated_at();
+execute function public.set_property_listings_updated_at();
 
 alter table public.property_listings enable row level security;
 
