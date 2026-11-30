@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-
-const navItems = [
-  { label: 'Dashboard', to: '/dashboard' },
-  // Keep this list identical to Sidebar
-]
+import { dashboardNavItems } from '../layout/navConfig'
 
 export function MobileNav() {
   const [open, setOpen] = useState(false)
@@ -27,10 +23,10 @@ export function MobileNav() {
           className="mt-2 rounded border bg-white p-3"
         >
           <ul className="space-y-2">
-            {navItems.map((item) => (
-              <li key={item.to}>
+            {dashboardNavItems.map((item) => (
+              <li key={item.path}>
                 <Link
-                  to={item.to}
+                  to={item.path}
                   className="block rounded px-3 py-2 text-sm"
                   onClick={() => setOpen(false)}
                 >

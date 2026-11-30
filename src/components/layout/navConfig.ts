@@ -6,7 +6,7 @@ export type NavItemConfig = {
 
 export const dashboardNavItems: NavItemConfig[] = [
   {
-    label: 'Home',
+    label: 'Overview',
     path: '/dashboard',
     title: 'Dashboard overview',
   },
