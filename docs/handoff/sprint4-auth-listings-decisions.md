@@ -11,12 +11,12 @@ PREIshare sponsors need a secure way to sign in and manage real property listing
 ## 2. Delivered vs original request
 | Client need | Delivered? | Where / evidence |
 | --- | --- | --- |
-| Secure sponsor login | Yes / Partial | Auth routes + session guard (see verification checklist) |
-| Postgres-backed listings (create/read/display) | Yes / Partial | Server loaders/actions + dashboard listings UI |
-| Row-level security so sponsors only see allowed rows | Yes / Partial | Migration + RLS policy review |
-| Secrets kept out of the client bundle | Yes / Partial | `.env.example` + server vs browser Supabase clients |
+| Secure sponsor login | FAIL | Sign-up, login, redirect, and sign-out checks were not run against Supabase or in a browser (checklist §2.1–2.4). |
+| Postgres-backed listings (create/read/display) | FAIL | No listing was created, loaded, or compared with Postgres in a live session (checklist §3.1–3.4). |
+| Row-level security so sponsors only see allowed rows | FAIL | Policy source review passed, but live table/RLS checks and User A/User B isolation checks were not verified (checklist §1.1–1.3, §4.1–4.4). |
+| Secrets kept out of the client bundle | PARTIAL | File, source, and built-asset checks passed; the browser Network-tab/service-role-header check was not run (checklist §5.1–5.5). |
 
-Summarize any gaps in one short paragraph tied to docs/verification/sprint4-auth-listings-checklist.md.
+The [verification checklist](../verification/sprint4-auth-listings-checklist.md) is **FAIL** overall: local typecheck/build and several source and secret-hygiene checks passed, but the Supabase environment was not configured, so live authentication, listing CRUD, database/RLS behavior, cross-user isolation, and browser request headers remain unverified. Do not treat source inspection as end-to-end verification.
 
 ## 3. Architecture decisions (keep short)
 - **Auth:** Supabase Auth; session checked on protected dashboard routes.
@@ -32,8 +32,10 @@ Summarize any gaps in one short paragraph tied to docs/verification/sprint4-auth
 4. Sign up / log in as a test sponsor → open dashboard listings → create one listing → confirm it reloads from Postgres.
 
 ## 5. Known limitations
-- List only what is true after verification (examples: no email templates branded; no password reset UX; listing fields still minimal; no approval workflow; no full-text/vector search yet).
-- Call out any checklist items that failed or were skipped.
+- No live Supabase verification was possible this session because the Supabase environment was not configured; auth, listings, and cross-user RLS behavior remain unverified.
+- There is no password-reset UX.
+- There is no listing approval workflow.
+- There is no listing search (full-text or vector).
 
 ## 6. Recommended next-sprint work (pick with stakeholders)
 1. **Richer listing fields** — more columns, validation, and edit/delete flows on top of the current schema.
