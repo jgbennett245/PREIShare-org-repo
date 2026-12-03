@@ -11,12 +11,14 @@ PREIshare buyers discover investment properties by describing lifestyle and inve
 | Coding agent (assistant) | Produce migrations, embedding helpers, and UI only inside the stated scope |
 
 ## Example queries (must drive later tests)
-1. “quiet cabin near water with good rental upside”
-2. “family-friendly home close to good schools”
-3. “downtown condo walkable to restaurants”
-4. A near-miss control query that should *not* dominate results (e.g. pure farmland if samples are cabins/condos)
-
-For each query, note in one sentence what a *good* top result would look like in plain language (no SQL yet).
+1. **Query:** “quiet cabin near water with good rental upside”
+   - **Good top result:** A quiet cabin near a lake or river with features or surroundings that suggest vacation-rental potential should rank first, even if the listing does not use those exact words.
+2. **Query:** “family-friendly home close to good schools”
+   - **Good top result:** A family-sized home in a residential area with nearby schools or school-friendly features should rank first.
+3. **Query:** “downtown condo walkable to restaurants”
+   - **Good top result:** A downtown condo within easy walking distance of restaurants should rank first.
+4. **Near-miss control query:** “remote farmland for crop production, with no residence or rental buildings”
+   - **Good top result:** A cabin or downtown condo should not rank first or be presented as a strong match; if the sample set has no farmland, this query is a negative control.
 
 ## Success criteria (observable)
 - [ ] Sample properties exist with description text and stored embedding vectors
