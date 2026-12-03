@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useServerFn } from '@tanstack/react-start'
-import { signOut } from '../../lib/auth/session.functions'
+import { createClientOnlyFn } from '@tanstack/react-start'
+
+const signOutWithBrowserClient = createClientOnlyFn(async () => {
+  const { createBrowserSupabaseClient } = await import('../../lib/supabase.client')
+  const { error } = await createBrowserSupabaseClient().auth.signOut()
+
+  if (error) {
+    throw error
+  }
+})
 
 export function SignOutButton() {
   const navigate = useNavigate()
-  const signOutUser = useServerFn(signOut)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
 
@@ -14,8 +21,8 @@ export function SignOutButton() {
     setIsSigningOut(true)
 
     try {
-      await signOutUser()
-      await navigate({ to: '/auth/login', replace: true })
+      await signOutWithBrowserClient()
+      await navigate({ to: '/login', replace: true })
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : 'Unable to sign out. Please try again.'
