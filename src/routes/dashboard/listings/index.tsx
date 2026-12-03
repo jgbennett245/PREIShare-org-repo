@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ListingCard } from '../../../components/listings/ListingCard'
-import { listMyListings } from '../../../server/listings'
+import { listMyListings, type ListingsResult } from '../../../server/listings'
 
 export const Route = createFileRoute('/dashboard/listings/')({
-  loader: () => listMyListings(),
+  loader: (): Promise<ListingsResult> => listMyListings(),
   component: ListingsIndexPage,
 })
 
 function ListingsIndexPage() {
-  const result = Route.useLoaderData()
+  const result: ListingsResult = Route.useLoaderData()
 
   if (!result.ok) {
     return (

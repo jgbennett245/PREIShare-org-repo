@@ -11,6 +11,65 @@ export type PropertyListingStatus = 'draft' | 'published' | 'archived'
 export type Database = {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string
+          display_name: string
+          created_at: string
+        }
+        Insert: {
+          id: string
+          display_name: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          display_name?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          id: string
+          owner_id: string
+          title: string
+          description: string | null
+          city: string | null
+          status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          title: string
+          description?: string | null
+          city?: string | null
+          status: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          title?: string
+          description?: string | null
+          city?: string | null
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'properties_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       property_listings: {
         Row: {
           id: string
