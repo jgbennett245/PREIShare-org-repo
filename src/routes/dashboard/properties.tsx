@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import type { Database } from '../../lib/supabase/types'
 
@@ -54,8 +54,16 @@ function PropertiesPage() {
 
   return (
     <section className="p-6 space-y-4">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Your properties</h1>
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Your properties</h1>
+          <Link
+            className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white"
+            to="/dashboard/properties/new"
+          >
+            Add property
+          </Link>
+        </div>
         <p className="text-sm text-gray-600">
           Listings you are allowed to manage. Visibility is enforced by the
           database (RLS), not only by this page.

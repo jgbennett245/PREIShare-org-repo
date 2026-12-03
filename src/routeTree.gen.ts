@@ -19,6 +19,7 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardPropertiesRouteImport } from './routes/dashboard/properties'
 import { Route as DashboardListingsIndexRouteImport } from './routes/dashboard/listings/index'
 import { Route as DashboardListingsNewRouteImport } from './routes/dashboard/listings/new'
+import { Route as DashboardPropertiesNewRouteImport } from './routes/dashboard/properties.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const DashboardListingsNewRoute = DashboardListingsNewRouteImport.update({
   path: '/listings/new',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardPropertiesNewRoute = DashboardPropertiesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => DashboardPropertiesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -78,9 +84,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
+  '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -89,9 +96,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
+  '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings': typeof DashboardListingsIndexRoute
 }
 export interface FileRoutesById {
@@ -102,9 +110,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
+  '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/dashboard/properties'
     | '/dashboard/'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/dashboard/properties'
     | '/dashboard'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings'
   id:
     | '__root__'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/dashboard/properties'
     | '/dashboard/'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings/'
   fileRoutesById: FileRoutesById
 }
@@ -226,18 +238,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardListingsNewRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/properties/new': {
+      id: '/dashboard/properties/new'
+      path: '/new'
+      fullPath: '/dashboard/properties/new'
+      preLoaderRoute: typeof DashboardPropertiesNewRouteImport
+      parentRoute: typeof DashboardPropertiesRoute
+    }
   }
 }
 
+interface DashboardPropertiesRouteChildren {
+  DashboardPropertiesNewRoute: typeof DashboardPropertiesNewRoute
+}
+
+const DashboardPropertiesRouteChildren: DashboardPropertiesRouteChildren = {
+  DashboardPropertiesNewRoute: DashboardPropertiesNewRoute,
+}
+
+const DashboardPropertiesRouteWithChildren =
+  DashboardPropertiesRoute._addFileChildren(DashboardPropertiesRouteChildren)
+
 interface DashboardRouteChildren {
-  DashboardPropertiesRoute: typeof DashboardPropertiesRoute
+  DashboardPropertiesRoute: typeof DashboardPropertiesRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardListingsNewRoute: typeof DashboardListingsNewRoute
   DashboardListingsIndexRoute: typeof DashboardListingsIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardPropertiesRoute: DashboardPropertiesRoute,
+  DashboardPropertiesRoute: DashboardPropertiesRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardListingsNewRoute: DashboardListingsNewRoute,
   DashboardListingsIndexRoute: DashboardListingsIndexRoute,

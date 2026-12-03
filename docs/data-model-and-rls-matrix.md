@@ -72,7 +72,7 @@ Links a Supabase Auth user to sponsor display data.
 
 ## Open questions for review
 - [ ] Confirm DELETE vs soft-delete (`status = 'archived'`) with the team.
-- [ ] Confirm whether `profiles` row is created by trigger on signup or by first login app path.
+- [x] A missing `profiles` row is created on the first property submission using the authenticated user's id and display name from Auth metadata or email; the profile INSERT policy still enforces `id = auth.uid()`.
 
 ## Ready for Step 6 when
 - [ ] Every sponsor-facing action in the requirements maps to a matrix row.
