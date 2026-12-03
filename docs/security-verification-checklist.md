@@ -1,8 +1,8 @@
 # Security verification checklist — PREIshare sponsor auth & properties
 
 **Date:** 2026-12-02  
-**Verifier:** John Bennett  
-**Build / branch:** (branch or commit if known)  
+**Verifier:** Automated local verification  
+**Build / branch:** `main` at `3339f51` (working tree at verification)  
 **Related docs:** docs/sponsor-auth-requirements.md, docs/env-var-checklist.md, docs/data-model-and-rls-matrix.md
 
 Status values: `pass` | `fail` | `not-run`
@@ -13,12 +13,12 @@ Status values: `pass` | `fail` | `not-run`
 
 | # | Check | How you verified | Status | Notes |
 |---|--------|------------------|--------|-------|
-| 1.1 | Browser-safe client (`src/lib/supabase.client.ts`) uses only public URL + anon key | Opened file; confirmed no service-role import or env read | pass/fail | |
-| 1.2 | Service-role / secret key used only in server module (`src/lib/supabase.server.ts`) or never used in this topic | Opened server client; confirmed server-only path | pass/fail | |
-| 1.3 | No raw secrets committed in source or checklist | Project search for secret-like strings; `.env` not committed | pass/fail | Never paste real key values here |
-| 1.4 | `.env.example` documents required vars without real values | Compared to docs/env-var-checklist.md | pass/fail | |
+| 1.1 | Browser-safe client (`src/lib/supabase.client.ts`) uses only public URL + anon key | Reviewed the client module and browser build | pass | It reads only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; no service-role import or read. |
+| 1.2 | Service-role / secret key used only in server module (`src/lib/supabase.server.ts`) or never used in this topic | Reviewed references and generated client assets | pass | The helper is defined only in the server-only module and has no call sites. `SUPABASE_SERVICE_ROLE_KEY` is absent from client assets; the generic `sb_secret_` prefix marker is not a key value. No key values were inspected or pasted. |
+| 1.3 | No raw secrets committed in source or checklist | Searched for common JWT, private-key, and service-key patterns; checked tracked env files | pass | No common secret patterns found. `.env.example` is the only tracked env file; `.env.local` is ignored. Its contents were not inspected. |
+| 1.4 | `.env.example` documents required vars without real values | Compared `.env.example` with docs/env-var-checklist.md | pass | Values are clearly placeholders; documentation names the public and server-only variables without values. |
 
-**Section result:** pass / fail
+**Section result:** pass
 
 ---
 
@@ -26,12 +26,12 @@ Status values: `pass` | `fail` | `not-run`
 
 | # | Check | How you verified | Status | Notes |
 |---|--------|------------------|--------|-------|
-| 2.1 | Unauthenticated visit to dashboard (or properties) redirects or blocks access | Opened protected URL in logged-out browser | pass/fail | |
-| 2.2 | Valid sponsor credentials reach an authenticated dashboard session | Signed in via `src/routes/login.tsx` | pass/fail | |
-| 2.3 | Invalid credentials do not grant dashboard access | Tried wrong password | pass/fail | |
-| 2.4 | Logout clears session; protected routes no longer load data as that user | Logged out, retried dashboard/properties | pass/fail | |
+| 2.1 | Unauthenticated visit to dashboard (or properties) redirects or blocks access | Requested protected URLs locally without a session | pass | `/dashboard/properties` returned HTTP 307 to `/login`; `/dashboard/properties/new` also returned HTTP 307 to `/login`. |
+| 2.2 | Valid sponsor credentials reach an authenticated dashboard session | Requires a sponsor test account | not-run | No test credentials were provided or used. |
+| 2.3 | Invalid credentials do not grant dashboard access | Requires an auth attempt | not-run | No invalid-password attempt was made against the configured auth service. |
+| 2.4 | Logout clears session; protected routes no longer load data as that user | Requires an authenticated browser session | not-run | No authenticated session was available to exercise sign-out. |
 
-**Section result:** pass / fail
+**Section result:** not-run — 2.1 passed; authenticated login and logout checks remain unverified.
 
 ---
 
@@ -39,11 +39,11 @@ Status values: `pass` | `fail` | `not-run`
 
 | # | Check | How you verified | Status | Notes |
 |---|--------|------------------|--------|-------|
-| 3.1 | Signed-in sponsor sees property list UI from `src/routes/dashboard/properties.tsx` | Navigated to properties after login | pass/fail | |
-| 3.2 | List shows only rows owned by the current sponsor (per docs/data-model-and-rls-matrix.md) | Compared listed rows to known seed/test data | pass/fail/not-run | |
-| 3.3 | Empty state is safe (no error that leaks other tenants’ data) | Observed empty or filtered list | pass/fail | |
+| 3.1 | Signed-in sponsor sees property list UI from `src/routes/dashboard/properties.tsx` | Requires an authenticated sponsor session | not-run | The properties page was not exercised while signed in. |
+| 3.2 | List shows only rows owned by the current sponsor (per docs/data-model-and-rls-matrix.md) | Requires authenticated test users and known property data | not-run | No sponsor test users or seed/test rows were used. |
+| 3.3 | Empty state is safe (no error that leaks other tenants’ data) | Requires observing the authenticated list UI | not-run | The empty state was not observed in a signed-in session. |
 
-**Section result:** pass / fail / partial
+**Section result:** not-run
 
 ---
 
@@ -51,11 +51,11 @@ Status values: `pass` | `fail` | `not-run`
 
 | # | Check | How you verified | Status | Notes |
 |---|--------|------------------|--------|-------|
-| 4.1 | Create form on `src/routes/dashboard/properties.new.tsx` requires an authenticated session | Opened create route logged out vs logged in | pass/fail | |
-| 4.2 | Successful create inserts a row owned by the current sponsor | Created one property; confirmed it appears for that user only | pass/fail | |
-| 4.3 | Create failure (validation or RLS) does not expose secret keys or raw DB internals in the UI | Triggered a bad submit if possible | pass/fail/not-run | |
+| 4.1 | Create form on `src/routes/dashboard/properties.new.tsx` requires an authenticated session | Requested the create route locally without a session | pass | It returned HTTP 307 to `/login`; the server mutation also checks the session. |
+| 4.2 | Successful create inserts a row owned by the current sponsor | Requires an authenticated sponsor and live database | not-run | No property was created; owner assignment and deployed RLS were not verified against Supabase. |
+| 4.3 | Create failure (validation or RLS) does not expose secret keys or raw DB internals in the UI | Reviewed the server result and form error rendering | fail | The mutation returns Supabase `error.message` directly, and the form displays it in its alert region. No live database failure was induced. |
 
-**Section result:** pass / fail
+**Section result:** fail
 
 ---
 
@@ -63,10 +63,10 @@ Status values: `pass` | `fail` | `not-run`
 
 | # | Check | How you verified | Status | Notes |
 |---|--------|------------------|--------|-------|
-| 5.1 | Sponsor B cannot list Sponsor A’s properties in the UI | Second test user login, compared lists | pass/fail/not-run | If not-run, explain below |
-| 5.2 | Direct read/update of another sponsor’s row is denied by RLS (UI and/or Supabase policy behavior) | Attempted via second user or documented policy review against matrix | pass/fail/not-run | |
+| 5.1 | Sponsor B cannot list Sponsor A’s properties in the UI | Requires two sponsor test accounts and property data | not-run | No cross-sponsor UI test was performed. |
+| 5.2 | Direct read/update of another sponsor’s row is denied by RLS (UI and/or Supabase policy behavior) | Reviewed the migration policies against the matrix | pass | Static review shows RLS enabled and property policies hinge on `owner_id = auth.uid()`. Live policy behavior was not tested; both migration files currently share version prefix `20250321000000`. |
 
-**Section result:** pass / fail / not-run
+**Section result:** not-run — 5.2 passed by static policy review; 5.1 and live database behavior remain unverified.
 
 ---
 
@@ -74,26 +74,25 @@ Status values: `pass` | `fail` | `not-run`
 
 | Gap (checklist #) | What was wrong | Fix applied (files) | Re-test status |
 |-------------------|----------------|---------------------|----------------|
-| (example: 2.4) | Logout left dashboard data visible | Updated session clear in login/dashboard routes | pass |
-| | | | |
-
-If no gaps: write “None — all required checks passed on first run.”
+| 4.3 | Raw Supabase error messages are returned to and rendered by the create form. | None in this verification pass; needs safe error mapping in `src/server/properties.ts`. | fail — static review; no live failure test |
+| 5.2 | Live RLS state could not be established; both migration files use the same version prefix. | None; migration ordering/application was not changed or attempted. | not-run — static policies match the matrix, deployment remains unverified |
 
 ---
 
 ## 7. Residual risks (honest leftovers)
 
-- Example: Only one test sponsor account available; cross-sponsor UI check marked not-run.
-- Example: Service-role key unused in app code this topic; confirm deploy pipeline still keeps it server-only next topic.
-- (Add real residual risks; do not leave this section empty—write “None identified” only if true.)
+- Valid/invalid login, logout, authenticated property listing and creation, and cross-sponsor access were not tested because no test accounts or seed data were used.
+- The database migration was not applied or tested against a live Supabase project. `20250321000000_property_listings.sql` and `20250321000000_sponsors_properties_rls.sql` share a version prefix, so deployed schema and RLS state are unknown.
+- Property-create failures currently expose raw Supabase error messages in the UI; check 4.3 failed.
+- `.env.local` is ignored, but its values were intentionally not inspected. No key values were copied into this checklist.
 
 ---
 
 ## 8. Stakeholder verdict
 
-**Ready to show stakeholders?** yes / no
+**Ready to show stakeholders?** no
 
 **Summary (3–5 sentences):**  
-State what you personally verified (login, list isolation, create-as-owner, secret hygiene). Call out any not-run items. Confirm secret keys remain out of the client bundle based on file review of `src/lib/supabase.client.ts` vs `src/lib/supabase.server.ts`.
+Static review confirms the browser client reads only the public URL and anon key; the service-role helper is server-only, and its environment variable name is absent from the browser build. No key values were inspected or pasted. Unauthenticated local requests to the properties and create routes redirected to `/login`, and the login route returned HTTP 200; typecheck and production build passed. Credential-based login/logout, authenticated listing and creation, cross-sponsor access, and live RLS checks were not run because no test accounts or live database were used. The create error path exposes raw Supabase messages, and the migration version-prefix collision leaves deployed RLS unverified, so this is not ready for stakeholder sign-off.
 
-**Sign-off:** John Bennett, 12-02-2026
+**Sign-off:** Automated verification only; human sign-off pending.
