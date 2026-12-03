@@ -9,8 +9,8 @@ files such as `.env.local`.
 | --- | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Client-safe; the `VITE_` prefix exposes it to browser code. | Supabase project URL used to initialize the browser client and the user-scoped server client for auth/session operations. | Do not treat this URL as a secret or put credentials in it. |
 | `VITE_SUPABASE_ANON_KEY` | Client-safe publishable key; the `VITE_` prefix exposes it to browser code. | Initializes the browser and user-scoped server clients. Requests use the signed-in user's session and remain subject to RLS; it does not provide admin bypass. | Do not replace it with a service-role key. |
-| `SUPABASE_URL` | Server-only by convention; it has no `VITE_` prefix. | Optional server-side URL setting from the template. The current checked-in TypeScript does not read it; the auth clients currently use `VITE_SUPABASE_URL`. | Do not assume that declaring it configures the current clients. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only secret. | Would authorize privileged server-side admin operations and bypass RLS if used. The current checked-in TypeScript does not read it. | **Never** add a `VITE_` prefix, expose it to browser/client code, commit it, or use it for user-scoped auth/session requests. |
+| `SUPABASE_URL` | Server-only by convention; it has no `VITE_` prefix. | Optional server-side URL override for the server clients; they fall back to `VITE_SUPABASE_URL`. | Do not put credentials in the URL or expose server configuration to client code. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only secret. | Used only by the privileged server-side admin client; it bypasses RLS. | **Never** add a `VITE_` prefix, expose it to browser/client code, commit it, or use it for sponsor dashboard reads/writes. Use the session-aware server client for those so RLS applies. |
 
 ## Checks
 
@@ -20,7 +20,9 @@ files such as `.env.local`.
 - [ ] Browser and user-scoped requests use the public key and rely on RLS.
 - [ ] A service-role key is configured only if a reviewed server-only admin use case requires it.
 
-The client and server Supabase auth clients currently read
+The browser and session-aware server clients read
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in
-[`src/lib/supabase/client.ts`](../src/lib/supabase/client.ts) and
-[`src/lib/supabase/server.ts`](../src/lib/supabase/server.ts).
+[`src/lib/supabase.client.ts`](../src/lib/supabase.client.ts) and
+[`src/lib/supabase.server.ts`](../src/lib/supabase.server.ts). The server
+module reads optional `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only when
+constructing server clients.
