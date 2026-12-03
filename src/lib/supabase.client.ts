@@ -2,7 +2,7 @@ import '@tanstack/react-start/client-only'
 import { createBrowserClient } from '@supabase/ssr'
 import type { Database } from './supabase/types'
 
-export function createSupabaseBrowserClient() {
+export function createBrowserSupabaseClient() {
   const url = import.meta.env.VITE_SUPABASE_URL
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
