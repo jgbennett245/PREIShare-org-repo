@@ -71,11 +71,23 @@ I will reject agent output later unless I can answer YES to these:
 7. If sample data includes an intentional semantic match with different wording, does that row rank above an unrelated keyword-only distractor?
 
 ## 8. Link back to requirements
-Relevant example queries from docs/semantic-search-requirements.md:
-- (paste 2–3 queries here)
+The following buyer queries are copied from
+[docs/semantic-search-requirements.md](./semantic-search-requirements.md) and
+should guide ranking examples and later tests:
+- “quiet cabin near water with good rental upside”
+- “family-friendly home close to good schools”
+- “downtown condo walkable to restaurants”
 
-Success criteria this ranking model supports:
-- (paste the success lines that mention relevance / intent / not just keywords)
+Relevant success criteria from the requirements:
+- A similarity search returns a ranked list (best match first) for a natural-language query
+- At least one demo query returns a relevant property even when key query words are missing from the listing text
+- A beginner can explain why keyword search would fail on that same query
+
+These rankings depend on the listing embeddings being generated from property
+description text and stored for later comparison with query embeddings. In
+[docs/embeddings-learner-notes.md](./embeddings-learner-notes.md), I learned
+that generation and storage are separate steps, different wording can still
+produce nearby vectors, and vectors must use a consistent model and dimension.
 
 ## 9. Open questions for later steps
 - Which distance metric will Supabase/pgvector use in our migration (name only for now)?
