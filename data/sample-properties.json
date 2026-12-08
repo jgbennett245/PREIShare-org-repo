@@ -1,0 +1,38 @@
+{
+  "_comment": "Scaffold shape only — your listings should be original and diverse. Field names must match your migration.",
+  "properties": [
+    {
+      "id": "sample-cabin-lake-01",
+      "title": "Quiet cedar cabin steps from the lake",
+      "description": "Peaceful waterfront cabin surrounded by trees. Ideal weekend escape with strong short-term rental potential in summer. No highway noise; kayak launch nearby.",
+      "city": "Lakeview",
+      "state": "MN",
+      "property_type": "cabin",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "price": 325000
+    },
+    {
+      "id": "sample-loft-downtown-02",
+      "title": "Bright downtown loft near nightlife",
+      "description": "Open-plan loft above busy restaurants and late-night venues. Walk to offices and transit. Great for investors targeting young professionals who want city energy.",
+      "city": "Minneapolis",
+      "state": "MN",
+      "property_type": "loft",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "price": 410000
+    },
+    {
+      "id": "sample-suburb-family-03",
+      "title": "Four-bedroom suburban family home",
+      "description": "Spacious house on a quiet cul-de-sac with a fenced yard and highly rated schools. Long-term tenant demand from families; not a vacation rental play.",
+      "city": "Eden Prairie",
+      "state": "MN",
+      "property_type": "house",
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "price": 575000
+    }
+  ]
+}

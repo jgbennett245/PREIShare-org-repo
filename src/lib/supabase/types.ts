@@ -39,6 +39,7 @@ export type Database = {
           status: string
           created_at: string
           updated_at: string
+          embedding: number[] | null
         }
         Insert: {
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           status: string
           created_at?: string
           updated_at?: string
+          embedding?: number[] | null
         }
         Update: {
           id?: string
@@ -59,6 +61,7 @@ export type Database = {
           status?: string
           created_at?: string
           updated_at?: string
+          embedding?: number[] | null
         }
         Relationships: [
           {
