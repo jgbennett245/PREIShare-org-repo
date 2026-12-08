@@ -33,6 +33,39 @@
       "bedrooms": 4,
       "bathrooms": 3,
       "price": 575000
+    },
+    {
+      "id": "sample-duplex-rental-04",
+      "title": "University-area duplex with two rental units",
+      "description": "This well-maintained duplex offers two separate units within walking distance of the university. Its layout suits investors seeking steady student or faculty rental demand.",
+      "city": "St. Paul",
+      "state": "MN",
+      "property_type": "duplex",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "price": 465000
+    },
+    {
+      "id": "sample-rural-acreage-05",
+      "title": "Rural farmhouse on wooded acreage",
+      "description": "This secluded farmhouse sits on twelve wooded acres outside a small town. The property is best suited to buyers seeking privacy, space for hobbies, and a quiet country lifestyle.",
+      "city": "Pine River",
+      "state": "MN",
+      "property_type": "farmhouse",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "price": 389000
+    },
+    {
+      "id": "sample-commuter-condo-06",
+      "title": "Luxury condo beside the express rail station",
+      "description": "This upscale condo features secure parking, a fitness room, and a short walk to express rail service. It appeals to professionals who want premium amenities with a reliable commute to downtown Minneapolis.",
+      "city": "Bloomington",
+      "state": "MN",
+      "property_type": "condo",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "price": 720000
     }
   ]
 }
