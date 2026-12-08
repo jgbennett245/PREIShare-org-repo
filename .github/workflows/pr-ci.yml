@@ -3,7 +3,17 @@ name: PR CI
 on: 
   pull_request:
 
-jobs: 
+concurrency:
+  group: pr-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder - do not delete real steps
+        run: echo "Keep the full job body you built in steps 6-8"
   ci:
     name: Install dependencies
     runs-on: ubuntu-latest
@@ -29,4 +39,3 @@ jobs:
 
       - name: Test
         run: npm test
-        
