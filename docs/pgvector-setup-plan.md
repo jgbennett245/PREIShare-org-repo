@@ -1,95 +1,120 @@
-# PREIshare pgvector setup plan
+# PREIshare pgvector migration contract
 
-## Purpose
-Enable semantic property search storage in Supabase PostgreSQL using pgvector,
-aligned with `docs/embedding-data-model.md`. This plan is the contract for the
-SQL migration step—no application search UI work here.
+## Purpose and source of truth
 
-## Source of truth
-- Data model doc: `docs/embedding-data-model.md`
-- Table (from model): `properties`
-- Embedding column (from model): `embedding`
-- Embedding dimension (from model): `1536`  <!-- use YOUR model’s number -->
-- Distance / ranking style for demo: cosine-style similarity (document the
-  pgvector operator or function you will standardize on in SQL later)
+This plan defines the database-only change for semantic property search. Follow
+[`docs/embedding-data-model.md`](./embedding-data-model.md) and preserve the
+ownership and RLS requirements in
+[`docs/data-model-and-rls-matrix.md`](./data-model-and-rls-matrix.md).
 
-## Migration goals (what “done” means)
-1. pgvector extension is available in the database.
-2. `properties` table exists with listing fields from the data model plus a
-   non-lossy vector column with the fixed dimension above.
-3. It is valid for `embedding` to be null until a backfill/seed job runs.
-4. A beginner demo can run a similarity query later (function may be a
-   follow-up migration—say so if out of scope here).
-5. Verification queries prove extension + table + vector column shape.
+| Decision | Contract |
+|---|---|
+| Existing table | `public.properties` |
+| New column | `embedding` |
+| Column type | `vector(1536)`, nullable during seed/backfill |
+| Embedding model | OpenAI `text-embedding-3-small`, default 1536 dimensions; no dimensions override |
+| Distance | Cosine distance using pgvector `<=>`; order ascending (smallest distance first) |
+| Vector index | None for the small demo dataset |
 
-## Safe migration order (must not be reordered)
-| Order | Step | Why this order |
-|------:|------|----------------|
-| 1 | Enable extension `vector` (pgvector) | Vector column types and operators do not exist until the extension is on. |
-| 2 | Create `properties` table (or alter if it already exists) including `embedding vector(<dimension>)` and other model columns | Table/column creation depends on the extension. |
-| 3 | (Optional for tiny demos) Add a vector index | Indexes are not required to store vectors; add only after the column exists. For very small sample data, sequential scan is OK. |
-| 4 | Run verification SQL | Confirms the schema before any seed or app code. |
+Do not create a second properties table, rename existing columns, change
+ownership, or alter RLS policies. `public.properties` already exists in the
+schema contract; if it is absent or has a conflicting shape, stop and resolve
+the schema with the team rather than creating a parallel table.
 
-**Do not** create vector columns before enabling the extension.  
-**Do not** invent a second dimension or a second embedding column name.
+## Migration precondition
 
-## Similarity approach (beginner demo)
-- **Choice:** Use cosine-style similarity ranking consistently in later search SQL
-  (name the operator/function you expect, e.g. distance via `<=>` if that matches
-  your course notes / model doc).
-- **Why:** Buyers care about “meaning closeness,” and cosine-style scoring is a
-  common default for text embeddings.
-- **Tradeoff:** Exact scans over a handful of sample rows are simple and fine for
-  learning. Approximate indexes help at larger scale but add setup complexity;
-  for this tutorial’s sample set, correctness and clear SQL matter more than
-  micro-optimization.
+The repository currently has two migration files with the same version
+prefix: `20250321000000_property_listings.sql` and
+`20250321000000_sponsors_properties_rls.sql`. Resolve that migration-history
+collision and confirm which schema is deployed before applying this change.
+Use a unique migration version; do not reuse `20250321000000`. Do not apply
+this migration to production as part of the learner exercise.
 
-## Index recommendation
-- **Demo scale (tens of rows):** Index optional; document “no index required for sample seed.”
-- **If adding an index anyway:** Create it only after the embedding column exists;
-  note that many rows should be non-null before the index is useful; keep the
-  plan’s dimension and distance style aligned with index operator class when
-  you add one in a later change.
+## Required migration order
 
-## Environment values (high level—no secrets in this file)
-List names only; real values live in local env / Supabase dashboard:
-- `SUPABASE_URL` — project API URL
-- `SUPABASE_SERVICE_ROLE_KEY` or a migration-friendly DB URL — used by trusted
-  server/seed paths (never expose service role to the browser)
-- `DATABASE_URL` or Supabase DB connection string — if migrations run via CLI
-- Embedding provider API key name (e.g. `OPENAI_API_KEY`) — needed when
-  generating vectors later, not required to enable pgvector itself
+Keep these operations in this order:
 
-## Verification queries (run after migration)
-Write the intent of each check (agent may refine exact SQL in the next step):
-1. Show that extension `vector` is installed.
-2. Describe `properties` and confirm `embedding` is type `vector` with the
-   planned dimension.
-3. Insert or select a row with a null embedding to prove nulls are allowed.
-4. (Optional) Compare two literal vectors with the chosen distance operator to
-   prove pgvector operators work.
+1. Enable pgvector.
+2. Add the nullable vector column to the existing `public.properties` table.
+3. Verify the extension and exact column type/nullability.
+4. Only after schema verification, proceed to a later seed/backfill and search
+   implementation.
 
-Example sketch (illustrative—match your dimension):
+Do not add an index for the small sample set. A sequential scan is sufficient
+for this learning demo. If scale later justifies an index, plan it separately
+and align its operator class with cosine distance.
+
+## Exact schema operations
+
+After the migration precondition above is resolved, the migration must perform
+these operations and no unrelated table or policy changes:
+
 ```sql
--- 1) extension present
-select * from pg_extension where extname = 'vector';
+CREATE EXTENSION IF NOT EXISTS vector;
 
--- 2) column shape (Supabase SQL editor)
-select column_name, data_type, udt_name
-from information_schema.columns
-where table_name = 'properties';
-
--- 4) operator smoke test (dimension must match)
--- select '[1,2,3]'::vector(3) <=> '[1,2,4]'::vector(3) as distance;
+ALTER TABLE public.properties
+  ADD COLUMN IF NOT EXISTS embedding vector(1536);
 ```
 
-## Out of scope for this migration plan
-- Generating real embeddings for listings (later module/seed steps)
-- Search API routes and React UI
-- Production RLS policies hardening beyond what the model already requires
-- Hybrid keyword + vector ranking, filters, or re-ranking
+The column must remain nullable while sample properties are seeded and
+embeddings are backfilled. This migration must not set `NOT NULL`, generate
+vectors, insert sample data, add a vector index, or modify existing RLS.
 
-## Handoff to next step
-The coding agent must implement **only** ordered goals 1–2 (and 3 if this plan
-marks index as in-scope), using names and dimension from the data model doc,
-and must not silently change vector size or table name.
+The embedding input for a property is its title followed by two newline
+characters and its description; treat a null description as an empty string.
+Do not include city, owner id, status, or ids in the embedding text. Preserve
+the original title and description unchanged.
+
+## Verification SQL
+
+Run these checks against the intended non-production database after applying
+the migration:
+
+```sql
+-- 1. The pgvector extension is installed.
+SELECT extname
+FROM pg_extension
+WHERE extname = 'vector';
+
+-- 2. The public.properties embedding column is vector(1536) and nullable.
+SELECT
+  format_type(attribute.atttypid, attribute.atttypmod) AS column_type,
+  NOT attribute.attnotnull AS is_nullable
+FROM pg_attribute AS attribute
+JOIN pg_class AS relation
+  ON relation.oid = attribute.attrelid
+JOIN pg_namespace AS namespace
+  ON namespace.oid = relation.relnamespace
+WHERE namespace.nspname = 'public'
+  AND relation.relname = 'properties'
+  AND attribute.attname = 'embedding'
+  AND NOT attribute.attisdropped;
+```
+
+Expected results: the first query returns one row named `vector`; the second
+returns `column_type = vector(1536)` and `is_nullable = true`. If either query
+returns no row or another value, stop before seed/backfill or application
+search work. Do not insert a test property merely to check nullability.
+
+The `<=>` operator will be verified in the later similarity-search step with
+actual query and stored embeddings, both generated using the selected model.
+
+## Environment boundary
+
+- `DATABASE_URL` (or the approved Supabase database connection configuration)
+  is needed only by the trusted migration tool.
+- `OPENAI_API_KEY` is a server-only variable for the later embedding
+  generation step; it is not needed to enable pgvector or add the column.
+- Never put either value in source code or commit it. The service-role key is
+  not part of this migration and must not be used by sponsor dashboard reads or
+  writes.
+
+## Out of scope
+
+- Creating or renaming properties tables or columns
+- Changing profiles, ownership, or sponsor RLS
+- Generating, seeding, or backfilling embeddings
+- Vector indexes for the small demo dataset
+- Search functions, API routes, and UI
+- Production batch jobs, billing, rate-limit operations, or ranking beyond
+  cosine distance
