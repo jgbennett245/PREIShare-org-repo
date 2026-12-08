@@ -103,7 +103,7 @@ actual query and stored embeddings, both generated using the selected model.
 
 - `DATABASE_URL` (or the approved Supabase database connection configuration)
   is needed only by the trusted migration tool.
-- `OPENAI_API_KEY` is a server-only variable for the later embedding
+- `EMBEDDING_API_KEY` is a server-only variable for the later embedding
   generation step; it is not needed to enable pgvector or add the column.
 - Never put either value in source code or commit it. The service-role key is
   not part of this migration and must not be used by sponsor dashboard reads or

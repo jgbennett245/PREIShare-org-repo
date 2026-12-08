@@ -11,6 +11,7 @@ files such as `.env.local`.
 | `VITE_SUPABASE_ANON_KEY` | Client-safe publishable key; the `VITE_` prefix exposes it to browser code. | Initializes the browser and user-scoped server clients. Requests use the signed-in user's session and remain subject to RLS; it does not provide admin bypass. | Do not replace it with a service-role key. |
 | `SUPABASE_URL` | Server-only by convention; it has no `VITE_` prefix. | Optional server-side URL override for the server clients; they fall back to `VITE_SUPABASE_URL`. | Do not put credentials in the URL or expose server configuration to client code. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only secret. | Used only by the privileged server-side admin client; it bypasses RLS. | **Never** add a `VITE_` prefix, expose it to browser/client code, commit it, or use it for sponsor dashboard reads/writes. Use the session-aware server client for those so RLS applies. |
+| `EMBEDDING_API_KEY` | Server-only secret. | Authenticates server-side requests to OpenAI `text-embedding-3-small` when generating property embeddings. | Never add a `VITE_` prefix, expose it to browser code, commit it, or log its value. |
 
 ## Checks
 
@@ -26,3 +27,6 @@ The browser and session-aware server clients read
 [`src/lib/supabase.server.ts`](../src/lib/supabase.server.ts). The server
 module reads optional `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only when
 constructing server clients.
+
+The embedding generator reads `EMBEDDING_API_KEY` inside its server-only
+function when it calls the embedding provider.

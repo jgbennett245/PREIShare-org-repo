@@ -1,15 +1,12 @@
 // src/lib/embeddings/types.ts
-// Contract only — adjust EMBEDDING_DIMENSIONS to match docs/embedding-data-model.md
 
-/** Must match the vector column size in your pgvector schema. */
+/** Must match the vector column size in docs/embedding-data-model.md. */
 export const EMBEDDING_DIMENSIONS = 1536;
 
 /** Text fields from a PREIshare property used to build one embedding. */
 export type PropertyEmbeddingInput = {
   title: string;
   description: string;
-  /** Optional location phrase if your data model includes it in the embedded text. */
-  locationSummary?: string;
 };
 
 export type EmbeddingSuccess = {

@@ -1,23 +1,27 @@
 
+import '@tanstack/react-start/server-only'
+
 import {
   EMBEDDING_DIMENSIONS,
   type EmbeddingResult,
   type PropertyEmbeddingInput,
-} from './types';
+} from './types'
+
+const EMBEDDING_MODEL = 'text-embedding-3-small'
+const EMBEDDING_API_URL = 'https://api.openai.com/v1/embeddings'
 
 /**
- * Combine property fields into one string for the embedding model.
- * Keep this pure and easy to unit-test mentally: same fields → same text.
+ * Combine the canonical property fields for embedding.
  */
 export function buildEmbeddingText(input: PropertyEmbeddingInput): string {
-  const parts = [input.title, input.description, input.locationSummary ?? '']
+  const parts = [input.title, input.description]
     .map((part) => part.trim())
     .filter(Boolean);
-  return parts.join('\n\n');
+  return parts.join('\n\n')
 }
 
 /**
- * Returns true when the vector is a number[] of the expected length.
+ * Return true when the vector contains the expected number of finite values.
  */
 export function assertEmbeddingDimension(
   embedding: number[],
@@ -27,13 +31,11 @@ export function assertEmbeddingDimension(
     Array.isArray(embedding) &&
     embedding.length === expected &&
     embedding.every((n) => typeof n === 'number' && Number.isFinite(n))
-  );
+  )
 }
 
 /**
- * Generate an embedding for property text.
- * - Reads API credentials from environment variables (never hard-code).
- * - Validates empty input and dimension length before returning ok: true.
+ * Generate a property embedding using the server-side provider API.
  */
 export async function generatePropertyEmbedding(
   input: PropertyEmbeddingInput
@@ -57,8 +59,6 @@ export async function generatePropertyEmbedding(
   }
 
   try {
-    // Agent implements the real provider HTTP/SDK call here.
-    // It must request a model whose output length === EMBEDDING_DIMENSIONS.
     const embedding: number[] = await callEmbeddingProvider(text, apiKey);
 
     if (!assertEmbeddingDimension(embedding)) {
@@ -72,7 +72,7 @@ export async function generatePropertyEmbedding(
     return {
       ok: true,
       embedding,
-      model: process.env.EMBEDDING_MODEL ?? 'default-embedding-model',
+      model: EMBEDDING_MODEL,
       dimensions: embedding.length,
     };
   } catch (err) {
@@ -83,10 +83,51 @@ export async function generatePropertyEmbedding(
 
 /** Internal helper — keep provider details out of the public export surface. */
 async function callEmbeddingProvider(
-  _text: string,
-  _apiKey: string
+  text: string,
+  apiKey: string
 ): Promise<number[]> {
-  // Replace with real provider integration in the agent implementation.
-  // Must return number[EMBEDDING_DIMENSIONS].
-  throw new Error('callEmbeddingProvider not implemented');
+  const response = await fetch(EMBEDDING_API_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: EMBEDDING_MODEL,
+      input: text,
+      encoding_format: 'float',
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Embedding provider request failed (HTTP ${response.status}).`)
+  }
+
+  const payload: unknown = await response.json()
+  if (typeof payload !== 'object' || payload === null || !('data' in payload)) {
+    throw new Error('Embedding provider returned an invalid response.')
+  }
+
+  const data = payload.data
+  if (!Array.isArray(data) || data.length !== 1) {
+    throw new Error('Embedding provider returned an invalid response.')
+  }
+
+  const firstResult: unknown = data[0]
+  if (typeof firstResult !== 'object' || firstResult === null || !('embedding' in firstResult)) {
+    throw new Error('Embedding provider returned an invalid response.')
+  }
+
+  const embedding = firstResult.embedding
+  if (
+    !Array.isArray(embedding) ||
+    !embedding.every(
+      (value: unknown): value is number =>
+        typeof value === 'number' && Number.isFinite(value)
+    )
+  ) {
+    throw new Error('Embedding provider returned an invalid vector.')
+  }
+
+  return embedding
 }
