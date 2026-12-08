@@ -1,6 +1,6 @@
 name: PR CI
 
-onn: 
+on: 
   pull_request:
 
 jobs: 
